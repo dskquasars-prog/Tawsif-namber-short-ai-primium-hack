@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>𝗧𝗔𝗪𝗦𝗜𝗙 𝗣𝗥𝗜𝗠𝗘𝗨𝗠 𝗛𝗔𝗖𝗞 - PREDICTOR</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&display=swap');
+        
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: 'Orbitron', sans-serif; background: #000; }
+
+        .mode-selector { display: flex; justify-content: space-between; width: 100%; margin-bottom: 8px; }
+        .mode-btn { background: rgba(10, 10, 10, 0.9); border: 1px solid #333; color: #888; padding: 5px 10px; font-size: 11px; font-weight: bold; border-radius: 8px; cursor: pointer; font-family: 'Orbitron'; transition: all 0.3s ease; width: 48%; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .mode-btn.active { border-color: #00FFCC; color: #00FFCC; text-shadow: 0 0 5px #00FFCC; box-shadow: 0 0 10px rgba(0, 255, 204, 0.4); }
+
+        #widget-container { position: absolute; top: 120px; left: 20px; width: 190px; height: 310px; z-index: 9999; touch-action: none; display: flex; flex-direction: column; }
+
+        .inner-content {
+            width: 100%; height: 270px; 
+            background-image: url('https://i.ibb.co.com/N6HSJ5yt/image.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            image-rendering: -webkit-optimize-contrast;
+            border-radius: 20px; display: flex; flex-direction: column;
+            align-items: center; justify-content: space-around; padding: 12px; box-sizing: border-box;
+            position: relative; overflow: hidden;
+            border: 3px solid #333;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.9);
+        }
+
+        #login-page { position: absolute; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; background: rgba(0, 0, 0, 0.6); border-radius: 17px; top: 0; left: 0; }
+        #login-page input { width: 80%; padding: 10px; margin-bottom: 15px; border-radius: 10px; border: 1px solid #ff00ff; background: rgba(17, 17, 17, 0.85); color: #FFD700; text-align: center; font-family: 'Orbitron'; outline: none; }
+        #login-page button { background: linear-gradient(45deg, #FFD700, #FFA500); border: none; padding: 8px 20px; border-radius: 25px; font-weight: bold; cursor: pointer; color: #000; }
+
+        #hack-widget { width: 100%; height: 100%; display: none; flex-direction: column; align-items: center; justify-content: space-around; position: relative; z-index: 2; }
+        .user-title { color: #FFD700; font-size: 12px; font-weight: bold; text-align: center; text-shadow: 0px 0px 8px #FFD700; }
+        .signal-text { font-size: 28px; font-weight: 900; text-transform: uppercase; text-align: center; margin: 5px 0; }
+        .number-box { font-size: 40px; font-weight: 900; margin-bottom: 5px; }
+        .timer-circle { width: 45px; height: 45px; border: 3px solid #FF00FF; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 16px; background: rgba(0, 0, 0, 0.6); }
+
+        #error-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 0, 0, 0.2); display: none; z-index: 15; color: red; font-size: 7px; padding: 5px; }
+        .crash-effect { animation: shake 0.1s infinite !important; }
+        @keyframes shake { 0% { transform: translate(1px, 1px); } 50% { transform: translate(-1px, -1px); } }
+    </style>
+</head>
+<body>
+    <iframe id="bg-frame" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; z-index: 0;" src="https://tigroclub7.site/#/register?invitationCode=883227100015" loading="eager" fetchpriority="high" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+
+    <div id="widget-container">
+      <div class="mode-selector">
+          <div id="btn-30s" class="mode-btn active" onclick="changeMode('30s')">30 Sec</div>
+          <div id="btn-1m" class="mode-btn" onclick="changeMode('1m')">1 Min</div>
+      </div>
+
+      <div class="inner-content">
+        <div id="error-overlay">CRITICAL_ERROR_SYSTEM_HALTED...</div>
+        
+        <div id="login-page">
+          <p id="status-text" style="color:#FFD700; font-size:11px; margin-bottom:10px; font-weight:bold;">𝗧𝗔𝗪𝗦𝗜𝗙 𝗣𝗥𝗜𝗠𝗘𝗨𝗠 𝗛𝗔𝗖𝗞</p>
+          <input type="password" id="pass" placeholder="PASSWORD">
+          <button onclick="checkLogin()">CONNECT</button>
+        </div>
+        
+        <div id="hack-widget">
+          <div class="user-title">𝗧𝗔𝗪𝗦𝗜𝗙 𝗣𝗥𝗜𝗠𝗘𝗨𝗠 𝗛𝗔𝗖𝗞</div>
+          <div id="signal" class="signal-text">BIG</div>
+          <div class="number-box" id="num-display">5</div>
+          <div class="timer-circle" id="timer">8</div>
+        </div>
+      </div>
+    </div>
+    
+    <script>
+        const container = document.getElementById("widget-container");
+        const loginPage = document.getElementById("login-page");
+        const hackWidget = document.getElementById("hack-widget");
+        const statusText = document.getElementById("status-text");
+        const errorOverlay = document.getElementById("error-overlay");
+
+        let currentMode = '30s';
+        const pattern30s = ["SMALL","SMALL","BIG","BIG","BIG","SMALL","SMALL","SMALL","SMALL","BIG","BIG","SMALL","SMALL","SMALL","BIG","BIG","BIG","BIG","SMALL","SMALL","SMALL","SMALL","BIG","SMALL","BIG","SMALL","BIG","SMALL","BIG","SMALL"];
+        const pattern1m = ["BIG","SMALL","BIG","BIG","SMALL","SMALL","BIG","SMALL","BIG","SMALL","SMALL","BIG","SMALL","SMALL","BIG","BIG","SMALL","BIG","SMALL","BIG"];
+        const bigNumbers30s = [5, 7, 9, 6, 8]; const smallNumbers30s = [0, 2, 4, 1, 3];
+        const bigNumbers1m = [6, 8, 5, 9, 7]; const smallNumbers1m = [1, 3, 0, 4, 2];
+
+        function changeMode(mode) {
+            currentMode = mode;
+            document.getElementById('btn-30s').classList.toggle('active', mode === '30s');
+            document.getElementById('btn-1m').classList.toggle('active', mode === '1m');
+            update(); 
+        }
+
+        function checkLogin() {
+            if (document.getElementById("pass").value === "tawsif00") {
+                loginPage.style.display = "none";
+                hackWidget.style.display = "flex";
+            } else { 
+                statusText.innerText = "ACCESS DENIED!";
+                container.classList.add("crash-effect");
+                errorOverlay.style.display = "block";
+                setTimeout(() => { window.location.href = "https://t.me/ROHAN_ZS_SUPPORT"; }, 2000);
+            }
+        }
+
+        let isDragging = false; let offset = { x: 0, y: 0 };
+        const start = (e) => { if(e.target.classList.contains('mode-btn')) return; isDragging = true; const c = e.type.includes('touch') ? e.touches[0] : e; offset.x = c.clientX - container.offsetLeft; offset.y = c.clientY - container.offsetTop; };
+        const move = (e) => { if (!isDragging) return; e.preventDefault(); const c = e.type.includes('touch') ? e.touches[0] : e; container.style.left = (c.clientX - offset.x) + "px"; container.style.top = (c.clientY - offset.y) + "px"; };
+        container.addEventListener("mousedown", start); window.addEventListener("mousemove", move); window.addEventListener("mouseup", () => isDragging = false);
+        container.addEventListener("touchstart", start, {passive: false}); window.addEventListener("touchmove", move, {passive: false}); window.addEventListener("touchend", () => isDragging = false);
+
+        function update() {
+            const now = new Date(); const sec = now.getSeconds();
+            let timerVal, pIndex, currentSignal;
+            if (currentMode === '30s') { timerVal = 30 - (sec % 30); pIndex = Math.floor(((now.getHours() * 3600) + (now.getMinutes() * 60) + sec) / 30); currentSignal = pattern30s[pIndex % pattern30s.length]; }
+            else { timerVal = 60 - sec; pIndex = now.getMinutes() + (now.getHours() * 60); currentSignal = pattern1m[pIndex % pattern1m.length]; }
+            document.getElementById("timer").innerText = timerVal;
+            const sig = document.getElementById("signal"); const numDisp = document.getElementById("num-display");
+            
+            if (timerVal <= 3) { sig.innerText = "LOADING"; sig.style.color = "#FFD700"; numDisp.innerText = "-"; numDisp.style.color = "#FFD700"; } 
+            else { 
+                sig.innerText = currentSignal;
+                const color = (currentSignal === "BIG" ? "#00FF66" : "#FF3333");
+                sig.style.color = color;
+                numDisp.style.color = color;
+                const idx = pIndex % 5; 
+                numDisp.innerText = (currentMode === '30s') ? (currentSignal === "BIG" ? bigNumbers30s[idx] : smallNumbers30s[idx]) : (currentSignal === "BIG" ? bigNumbers1m[idx] : smallNumbers1m[idx]); 
+            }
+        }
+        setInterval(update, 1000); update();
+    </script>
+</body>
+</html>
